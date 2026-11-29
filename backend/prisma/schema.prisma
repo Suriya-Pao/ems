@@ -1,0 +1,57 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Get a free hosted Postgres database in seconds: `npx create-db`
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model Equipment {
+  id          Int               @id
+  tagNo       String            @unique @map("tag_no") @db.VarChar(30)
+  name        String            @db.VarChar(120)
+  location    String            @db.VarChar(60)
+  criticality String            @db.Char(1)
+  nextDueDate DateTime          @map("next_due_date") @db.Date
+  requests    DeferralRequest[]
+
+  @@map("equipment")
+}
+
+model AppUser {
+  id               Int               @id
+  username         String            @unique @db.VarChar(50)
+  fullName         String            @map("full_name") @db.VarChar(120)
+  role             String            @db.VarChar(30)
+  submittedRequests DeferralRequest[] @relation("Requester")
+  reviewedRequests  DeferralRequest[] @relation("Reviewer")
+
+  @@map("app_user")
+}
+
+model DeferralRequest {
+  id                   Int       @id @default(autoincrement())
+  equipmentId          Int       @map("equipment_id")
+  requesterId          Int       @map("requester_id")
+  originalDueDate      DateTime  @map("original_due_date") @db.Date
+  cycleOriginalDueDate DateTime  @map("cycle_original_due_date") @db.Date
+  requestedDueDate     DateTime  @map("requested_due_date") @db.Date
+  reason               String
+  status               String    @default("PENDING") @db.VarChar(20)
+  requiredApproverRole String    @map("required_approver_role") @db.VarChar(30)
+  reviewedById         Int?      @map("reviewed_by_id")
+  reviewedAt           DateTime? @map("reviewed_at")
+  createdAt            DateTime  @default(now()) @map("created_at")
+  equipment            Equipment @relation(fields: [equipmentId], references: [id])
+  requester            AppUser   @relation("Requester", fields: [requesterId], references: [id])
+  reviewer             AppUser?  @relation("Reviewer", fields: [reviewedById], references: [id])
+
+  @@index([equipmentId, status])
+  @@map("deferral_request")
+}

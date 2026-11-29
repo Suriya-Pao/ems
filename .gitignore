@@ -1,0 +1,16 @@
+.DS_Store
+**/node_modules/
+**/dist/
+**/*.tsbuildinfo
+**/.env
+.docx-qa*/
+tools/
+คู่มืออ่านโค้ดระบบเลื่อนตรวจ.docx
+backend/src/generated/prisma/
+backend/.agents/
+backend/.claude/
+backend/.windsurf/
+backend/AGENTS.md
+backend/CLAUDE.md
+backend/skills-lock.json
+~$*.docx
